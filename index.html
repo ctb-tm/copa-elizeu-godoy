@@ -150,7 +150,7 @@ footer b{color:var(--limao)}
 </footer>
 <script>
 const PDFS={
- regulamento:{arquivo:'Regulamento_Copa_Elizeu_Godoy_2026_27.pdf',js:'pdf-regulamento.js',var:'PDF_REGULAMENTO'},
+ regulamento:{arquivo:'Regulamento_Copa_Elizeu_Godoy_2026_27.pdf',js:['pdf-regulamento-1.js','pdf-regulamento-2.js'],var:'PDF_REGULAMENTO'},
  classificacao:{arquivo:'Copa_Elizeu_Godoy_Classificacao_e_Rodadas.pdf',js:'pdf-classificacao.js',var:'PDF_CLASSIFICACAO'},
  calendario:{arquivo:'Copa_Elizeu_Godoy_Calendario_Homologado.pdf',js:'pdf-calendario.js',var:'PDF_CALENDARIO'}
 };
@@ -164,7 +164,7 @@ function baixarPdf(chave){
    setTimeout(()=>URL.revokeObjectURL(url),4000);
  };
  if(window[p.var])gerar();
- else{const s=document.createElement('script');s.src=p.js;s.onload=gerar;document.body.appendChild(s);}
+ else{const lista=Array.isArray(p.js)?p.js:[p.js];let i=0;const prox=()=>{if(i>=lista.length){gerar();return;}const s=document.createElement('script');s.src=lista[i++];s.onload=prox;document.body.appendChild(s);};prox();}
 }
 </script>
 </body>
