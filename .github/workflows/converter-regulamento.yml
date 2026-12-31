@@ -1,0 +1,25 @@
+name: Unir Regulamento
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import base64, os, pathlib
+          reg = base64.b64encode(pathlib.Path('Regulamento_Copa_Elizeu_Godoy_2026_27_CORRIGIDO.pdf').read_bytes()).decode()
+          pathlib.Path('pdf-regulamento-1.js').write_text('window.PDF_REGULAMENTO="' + reg + '";')
+          pathlib.Path('pdf-regulamento-2.js').write_text('window.PDF_REGULAMENTO+="";')
+          print(len(reg))
+          os.remove('Regulamento_Copa_Elizeu_Godoy_2026_27_CORRIGIDO.pdf')
+          os.remove('.github/workflows/converter-regulamento.yml')
+          PY
+      - run: |
+          git config user.name "CTB-TM"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Une Regulamento corrigido em um unico base64"
+          git push
