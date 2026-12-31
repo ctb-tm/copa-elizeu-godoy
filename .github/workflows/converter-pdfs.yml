@@ -1,0 +1,36 @@
+name: Converter PDFs corrigidos
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  converter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Substituir base64
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib, re
+          def b64(p):
+              return base64.b64encode(pathlib.Path(p).read_bytes()).decode()
+          def replace(js, new):
+              t = pathlib.Path(js).read_text()
+              m = max(re.finditer(r'[A-Za-z0-9+/=]{1000,}', t), key=lambda x: len(x.group()))
+              pathlib.Path(js).write_text(t[:m.start()] + new + t[m.end():])
+              print(js, len(new))
+          reg = b64('Regulamento_Copa_Elizeu_Godoy_2026_27_CORRIGIDO.pdf')
+          half = len(reg) // 2
+          replace('pdf-regulamento-1.js', reg[:half])
+          replace('pdf-regulamento-2.js', reg[half:])
+          replace('pdf-classificacao.js', b64('Copa_Elizeu_Godoy_2026_27_Classificacao_e_Rodadas_CORRIGIDO.pdf'))
+          replace('pdf-calendario.js', b64('Copa_Elizeu_Godoy_Calendario_Homologado_2026_27.pdf'))
+          for p in ['Regulamento_Copa_Elizeu_Godoy_2026_27_CORRIGIDO.pdf','Copa_Elizeu_Godoy_2026_27_Classificacao_e_Rodadas_CORRIGIDO.pdf','Copa_Elizeu_Godoy_Calendario_Homologado_2026_27.pdf','.github/workflows/converter-pdfs.yml']:
+              os.remove(p)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "CTB-TM"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Atualiza PDFs para download com horarios corrigidos de 10/01/2027"
+          git push
